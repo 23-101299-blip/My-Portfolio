@@ -1,4 +1,3 @@
-node_modules/
-dist/
+source/export/
+source/index.html
 .DS_Store
-design-originals/
