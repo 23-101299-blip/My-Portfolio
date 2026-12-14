@@ -34,3 +34,21 @@ Intro room · Start screen and game · Home · About (Quest Log) · Work · Worl
 ## Tech
 
 HTML, CSS and vanilla JavaScript, GSAP ScrollSmoother for smooth scrolling, jsPDF for the CV download, Web Audio for sounds. The previous React version is kept on the `react-version` branch.
+
+
+## Supabase integration
+
+All page content is loaded at runtime from the Supabase project `My Portfolio` through its REST API (publishable key, protected by Row Level Security):
+
+| Table | Used for |
+|---|---|
+| `categories` | Worlds page, Work filters, gallery category filter |
+| `projects`, `project_images`, `project_tools`, `tools` | Work grid, Gallery, Home cards, and the single reusable project-details template (`#project-<slug>`) |
+| `experience` | Resume, Home logos |
+| `page_sections` | Profile (name, role, bio, contact info), skills, CV |
+| `contact_messages` | Contact form submissions (insert-only for visitors) |
+
+- **Dynamic pages:** one project template renders any project by slug; unknown slugs show a 404 screen.
+- **Search & filters:** Work page (search, category chips, sort) and Gallery (search + category select).
+- **Contact form:** client-side validation (mirrored by database check constraints), honeypot, loading state, success and error messages.
+- Images live in `img/` and videos in `media/`; the database stores their relative paths.
