@@ -1,5 +1,4 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aly Gameel Portfolio</title><title>Aly Gameel Portfolio</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Poppins:wght@400;500;600&display=swap">
 <style>
@@ -866,7 +865,7 @@ function cvPDF(){
   head("Interests");para(CV.interests.join(", "));
   return d.output("blob")}
 function loadJsPDF(){return new Promise(function(res,rej){if(window.jspdf)return res();var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";s.onload=function(){res()};s.onerror=rej;document.head.appendChild(s)})}
-var DLP=null;function dlApi(){if(!DLP)DLP=(window.claude&&claude.use)?claude.use("downloads").catch(function(){return null}):Promise.resolve(null);return DLP}
+var DLP=null;function dlApi(){if(!DLP)DLP=Promise.resolve(null);return DLP}
 R.resume.after=function(){var b=document.getElementById("cv");if(!b)return;dlApi();
   b.addEventListener("click",function(){var lbl=b.innerHTML;b.disabled=true;b.textContent="Preparing...";
     loadJsPDF().then(function(){var blob=cvPDF();
