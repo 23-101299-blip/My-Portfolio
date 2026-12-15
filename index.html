@@ -485,6 +485,19 @@ section:has(.floaty){overflow:hidden}section:has(.floaty) .ptitle{position:relat
 .fstat{margin-top:16px;padding:12px 14px;border:3px solid var(--ink);font-size:13px;font-weight:600}
 .fstat.ok{background:#C9F2D1}.fstat.err{background:#FFD6D3}
 [aria-invalid="true"]{border-color:var(--red)!important}
+.social{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;font-family:var(--mono);font-size:19px;color:var(--ink);text-decoration:none;border-bottom:2px dashed transparent}
+.social:hover,.social:focus-visible{border-bottom-color:var(--ink)}.social .sl{font-family:var(--sans);font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.herobtns{display:grid;grid-template-columns:auto auto;justify-content:start;gap:14px}
+.herobtns>*:last-child{grid-column:1/-1;justify-content:center;text-align:center}
+.herobtns>*{text-align:center;justify-content:center}
+@media (max-width:980px){.about-hero{grid-template-columns:1fr}}
+@media (max-width:640px){
+ .about-hero .id{padding:26px 20px!important}.about-hero .id h1{font-size:clamp(22px,7vw,34px);overflow-wrap:anywhere}.about-hero .id .kick{flex-wrap:wrap}
+ .about-hero .portrait{min-height:360px}
+ .herobtns{grid-template-columns:1fr 1fr;justify-content:stretch}
+ .foot .top{flex-direction:column;align-items:center;text-align:center}.foot .top .cta{display:flex;flex-direction:column;align-items:center}
+ .foot .bot{justify-content:center;text-align:center}
+}
 </style>
 
 </head><body><div id="smooth-wrapper"><div id="smooth-content"><div id="app"></div></div></div>
@@ -633,7 +646,7 @@ var PXI={s_ui:'<svg class="pxi" viewBox="0 0 16 16" width="56" height="56" shape
    win('MY COMPUTER / PORTFOLIO / PROJECTS','red','g,w,y','<div class="pad"><div class="cards4">'+cards.map(function(c){return '<a class="pcard" href="#project-'+c[4]+'"><div class="th" style="background:var(--'+c[2]+')"><img class="'+(c[3]?"cover":"")+'" src="'+src(c[1])+'" alt="'+esc(c[0])+' preview"></div><div class="lb">'+esc(c[0])+'</div></a>'}).join("")+'</div><div style="text-align:center;margin-top:26px">'+btn('VIEW ALL PROJECTS','#work','red px')+'</div></div>')+
   '</div></section>'+
   '<section class="sec-cream band gut"><div class="inner hero">'+
-   win('Aly Gameel.com','red','g,w,y','<div class="id"><div class="kick">&#9654; PLAYER ONE READY</div><h1>'+esc(PROFILE.name)+'</h1><div class="role">'+esc(PROFILE.role)+'</div><p>'+esc(PROFILE.tagline)+'</p><div style="display:flex;gap:14px;flex-wrap:wrap">'+btn('Start Portfolio','#work','red')+btn('HIRE ME','#contact','blue')+btn('&#9654; Play Mode','#play','yellow')+'</div></div>')+
+   win('Aly Gameel.com','red','g,w,y','<div class="id"><div class="kick">&#9654; PLAYER ONE READY</div><h1>'+esc(PROFILE.name)+'</h1><div class="role">'+esc(PROFILE.role)+'</div><p>'+esc(PROFILE.tagline)+'</p><div class="herobtns">'+btn('Start Portfolio','#work','red')+btn('HIRE ME','#contact','blue')+btn('&#9654; Play Mode','#play','yellow')+'</div></div>')+
    '<div class="win" style="display:flex;flex-direction:column"><div class="bar c-green">'+dots("r,w,y")+'<span>Aly Gameel.PNG</span></div><div class="portrait px-art" style="flex:1"><img src="'+IMG.portrait_px+'" alt="Pixel-art portrait of Aly Gameel"></div><div class="caption">'+esc(PROFILE.location)+'</div></div>'+
   '</div></section>'+
   '<section class="sec-green band gut"><div class="inner hero-deco">'+ptitle("TOOLS")+'<div class="tools">'+tools.map(function(t){return '<div class="win"><h4 class="c-'+t[1]+'" style="'+(t[1]==="red"?"color:#fff":"")+'">'+t[0]+'</h4><div class="badges'+(t[0]==="Web Development"?"":" g2")+'">'+t[2].join("")+'</div></div>'}).join("")+'</div></div></section>'+
@@ -645,7 +658,7 @@ var PXI={s_ui:'<svg class="pxi" viewBox="0 0 16 16" width="56" height="56" shape
 R.about=function(){
   return page("about",
   '<section class="sec-green band gut"><div class="inner">'+ptitle("ABOUT ME")+
-   '<div class="hero still" style="grid-template-columns:1.9fr 1fr">'+
+   '<div class="hero still about-hero">'+
    win('My Computer / Portfolio / About','red','s,g,y','<div class="id" style="padding:36px 36px 40px"><div class="kick">&#9654; PLAYER ONE / CHARACTER BIO</div><h1 style="margin-top:20px">'+esc(PROFILE.name)+'</h1><div class="role">'+esc(PROFILE.role)+'</div><p style="max-width:56ch;font-size:13.5px">'+esc(PROFILE.bio)+'</p><div style="display:flex;gap:14px;flex-wrap:wrap">'+btn('View My Work','#work','red')+btn('HIRE ME','#contact','blue')+'</div></div>')+
    '<div class="win" style="display:flex;flex-direction:column"><div class="bar c-red">'+dots("r,g,y")+'<span>Aly Gameel.PNG</span></div><div class="portrait" style="flex:1"><img src="'+IMG.portrait+'" alt="Portrait of Aly Gameel"></div><div class="caption">'+esc(PROFILE.location)+'</div></div></div></div></section>'+
   questLog());
@@ -827,7 +840,7 @@ function galHud(){
 var JOBS=[];
 
 function questLog(){return '<section class="sec-yellow band gut"><div class="inner">'+ptitle("QUEST LOG")+
-   '<ol class="tl">'+JOBS.map(function(j,i){return '<li class="tli '+(i%2?"r":"l")+'"><span class="node c-'+j.c+'">'+(i+1)+'</span><div class="win"><div class="bar c-'+j.c+'">'+dots("r,s,y")+'<span>Quest 0'+(i+1)+'</span></div><div class="qbody"><div class="qlogo">'+j.logo+'</div><div><b class="px" style="font-size:11px;letter-spacing:.07em">'+j.o+'</b><div class="mono" style="font-size:21px;line-height:1.15;margin:8px 0 4px">'+j.r+'</div><div style="font-size:12.5px;color:var(--muted)">'+j.d+'</div><span class="soon">Dates + highlights: to be added</span></div></div></div></li>'}).join("")+'<li class="tli end"><span class="node c-navy">&#9873;</span><div class="mono" style="font-size:20px;color:var(--muted)">NEXT QUEST: your project?</div></li></ol></div></section>';}
+   '<ol class="tl">'+JOBS.map(function(j,i){return '<li class="tli '+(i%2?"r":"l")+'"><span class="node c-'+j.c+'">'+(i+1)+'</span><div class="win"><div class="bar c-'+j.c+'">'+dots("r,s,y")+'<span>Quest 0'+(i+1)+'</span></div><div class="qbody"><div class="qlogo">'+j.logo+'</div><div><b class="px" style="font-size:11px;letter-spacing:.07em">'+j.o+'</b><div class="mono" style="font-size:21px;line-height:1.15;margin:8px 0 4px">'+j.r+'</div><div style="font-size:12.5px;color:var(--muted)">'+j.d+'</div></div></div></div></li>'}).join("")+'<li class="tli end"><span class="node c-navy">&#9873;</span><div class="mono" style="font-size:20px;color:var(--muted)">NEXT QUEST: your project?</div></li></ol></div></section>';}
 var CV={name:"",title:"",loc:"",email:"",phone:"",summary:"",edu:[],tools:[],langs:[],interests:[]};
 R.resume=function(){
   var sk=WORLDS.map(function(w){return w.n});
@@ -879,7 +892,7 @@ R.resume.after=function(){var b=document.getElementById("cv");if(!b)return;dlApi
 
 R.contact=function(){
   return page("contact",'<section class="gut band" data-split="60" data-top="--green" data-bot="--cream" style="background:linear-gradient(var(--green) 0 60%,var(--cream) 60%)"><div class="inner">'+ptitle("LET'S BUILD SOMETHING")+'<div class="cols2" style="grid-template-columns:1fr 1.25fr;align-items:stretch" id="cgrid">'+
-   win("Contact info.txt","green","r,s,y",'<div class="pad" style="padding:30px"><svg width="64" height="48" viewBox="0 0 8 6" shape-rendering="crispEdges" aria-hidden="true"><rect width="8" height="6" fill="#202632"/><path d="M1 1h6L4 4z M1 5l2-2 M7 5L5 3" fill="none" stroke="#fff" stroke-width=".6"/></svg><h2 class="px" style="font-size:clamp(14px,2vw,20px);line-height:1.6;margin:26px 0 16px;font-weight:400">SAY HELLO, PLAYER TWO.</h2><p style="font-size:13px;margin:0 0 24px">Have a design challenge or an idea to explore?<br>Let\'s start a conversation.</p><span class="rl" style="margin-top:0">EMAIL</span><p class="rv">'+esc(PROFILE.email)+'</p><span class="rl">PHONE</span><p class="rv">'+esc(PROFILE.phone)+'</p><span class="rl">BASED IN</span><p class="rv">'+esc(PROFILE.location)+'</p><hr style="border:0;border-top:1px solid var(--muted);margin:22px 0 16px"><b class="px" style="font-size:9px">CONNECT ELSEWHERE</b>'+["LinkedIn","Instagram","Behance"].map(function(s){return '<div style="display:flex;justify-content:space-between;margin-top:14px;font-family:var(--mono);font-size:19px"><span>'+s+' &#8594;</span><span style="font-family:var(--sans);font-size:11px;color:var(--muted)">Link coming soon</span></div>'}).join("")+'</div>')+
+   win("Contact info.txt","yellow","r,g,w",'<div class="pad" style="padding:30px"><svg width="64" height="48" viewBox="0 0 8 6" shape-rendering="crispEdges" aria-hidden="true"><rect width="8" height="6" fill="#202632"/><path d="M1 1h6L4 4z M1 5l2-2 M7 5L5 3" fill="none" stroke="#fff" stroke-width=".6"/></svg><h2 class="px" style="font-size:clamp(14px,2vw,20px);line-height:1.6;margin:26px 0 16px;font-weight:400">SAY HELLO, PLAYER TWO.</h2><p style="font-size:13px;margin:0 0 24px">Have a design challenge or an idea to explore?<br>Let\'s start a conversation.</p><span class="rl" style="margin-top:0">EMAIL</span><p class="rv">'+esc(PROFILE.email)+'</p><span class="rl">PHONE</span><p class="rv">'+esc(PROFILE.phone)+'</p><span class="rl">BASED IN</span><p class="rv">'+esc(PROFILE.location)+'</p><hr style="border:0;border-top:1px solid var(--muted);margin:22px 0 16px"><b class="px" style="font-size:9px">CONNECT ELSEWHERE</b>'+[["LinkedIn","https://www.linkedin.com/in/ali-gameel/","linkedin.com/in/ali-gameel"],["Behance","https://www.behance.net/alygameel","behance.net/alygameel"]].map(function(s){return '<a class="social" href="'+s[1]+'" target="_blank" rel="noopener"><span>'+s[0]+' &#8594;</span><span class="sl">'+s[2]+'</span></a>'}).join("")+'</div>')+
    win("My Computer / Portfolio / Contact","red","g,s,y",'<form class="pad" id="cform" novalidate style="padding:30px"><h2 class="px" style="font-size:clamp(14px,2vw,20px);margin:0 0 16px;font-weight:400">NEW MESSAGE</h2><p style="font-size:12.5px;margin:0 0 26px">Tell me a little about you and what you have in mind.</p>'+
    '<div class="field"><label for="f-n">Your name</label><input id="f-n" name="n" autocomplete="name" placeholder="Enter your name"><div class="err" id="e-n"></div></div>'+
    '<div class="field"><label for="f-e">Email address</label><input id="f-e" name="e" type="email" autocomplete="email" placeholder="you@example.com"><div class="err" id="e-e"></div></div>'+

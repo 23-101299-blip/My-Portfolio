@@ -3,7 +3,7 @@ const fs=require('fs');const t=fs.readFileSync(__dirname+'/../index.template.htm
 const imgs=fs.readdirSync(__dirname+'/../img');const ext={};imgs.forEach(f=>{const k=f.replace(/\.[a-z]+$/,'');if(!ext[k]||f.endsWith('.webp'))ext[k]=f});
 const url=k=>k&&ext[k]?'img/'+ext[k]:null;
 function grab(start){const i=t.indexOf(start);let j=i,depth=0,began=false;for(;j<t.length;j++){const c=t[j];if(c=='['||c=='{'){depth++;began=true}else if(c==']'||c=='}'){depth--;if(began&&depth==0){j++;break}}else if(c=='"'||c=="'"){const q=c;j++;while(t[j]!=q){if(t[j]=='\\')j++;j++}}}return t.slice(i,j)}
-const EMAIL='ali.gameel.hussein@gmail.com';
+const EMAIL='aly.gameel.hussein@gmail.com';
 const IMG=new Proxy({},{get:(o,k)=>'@@'+String(k)});
 const ev=s=>eval('('+s.replace(/^var \w+=/,'')+')');
 const WORLDS=ev(grab('var WORLDS=['));const PROJECTS=ev(grab('var PROJECTS=['));const PD=ev(grab('var PD={'));const JOBS=ev(grab('var JOBS=['));const CV=ev(grab('var CV={'));
