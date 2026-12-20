@@ -52,3 +52,12 @@ All page content is loaded at runtime from the Supabase project `My Portfolio` t
 - **Search & filters:** Work page (search, category chips, sort) and Gallery (search + category select).
 - **Contact form:** client-side validation (mirrored by database check constraints), honeypot, loading state, success and error messages.
 - Images live in `img/` and videos in `media/`; the database stores their relative paths.
+
+## Admin dashboard
+
+`admin/index.html` is the content management dashboard (open `/admin/` on the live site). It uses the same Supabase project as the website.
+
+- **Login:** Supabase Auth (email + password). Admin accounts are created in the Supabase Dashboard and listed in `admin_profiles`; any other account is signed out. The session survives page refreshes, every dashboard page redirects to the login screen when signed out, and the login screen redirects to the dashboard when signed in.
+- **Sections:** Overview (statistics), Projects (search, category/status filters, sort, add/edit/delete, thumbnail and gallery uploads, tools), Categories (add/edit/delete, project counts), Experience (add/edit/delete, logo upload), Skills (add/edit/delete/reorder), Messages (read, mark unread/read/archived, delete).
+- **Feedback:** required-field and format validation, inline errors, loading states on every save, success/error toasts, confirmation before every delete.
+- **Security:** only the publishable key is in the page. Row Level Security lets visitors read published content and send contact messages; insert/update/delete on every table and storage bucket requires `is_admin()`.

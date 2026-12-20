@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Portfolio Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--ink:#202632;--act:#2d3545;--red:#e83b32;--blue:#2878d0;--green:#38a852;--yellow:#ffc928;--sky:#6cdae7;--cream:#f5f1e8;--line:#e5dfd3;--muted:#626b76;--field:#d6d0c3;--ph:#9aa0a8;--white:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Poppins,system-ui,sans-serif;font-size:14px;color:var(--ink);background:var(--cream)}
+button,input,select,textarea{font:inherit;color:inherit}
+.px{font-family:"Press Start 2P",monospace}
+.mono{font-family:VT323,monospace;font-size:17px}
+[hidden]{display:none!important}
+
+/* login */
+#login{min-height:100%;display:grid;place-items:center;padding:24px;background:var(--ink)}
+.login-card{width:100%;max-width:420px;background:var(--white);border-radius:14px;padding:40px}
+.login-card h1{font-size:16px;margin:0 0 8px}
+.login-card .sub{color:var(--muted);margin:0 0 28px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--white);font-size:13px}
+.brand small{display:block;color:var(--yellow);font-size:8px;margin-top:6px}
+
+/* layout */
+#app{display:grid;grid-template-columns:260px 1fr;min-height:100%}
+aside{background:var(--ink);color:#c9ced6;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+aside .brand{padding:32px 24px}
+nav{display:flex;flex-direction:column;padding:8px 0;flex:1}
+nav a{display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:48px;color:#aab1bc;text-decoration:none;font-size:12px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;border-left:4px solid transparent}
+nav a:hover{color:var(--white);background:rgba(255,255,255,.04)}
+nav a.on{background:var(--act);color:var(--white);border-left-color:var(--red)}
+.badge{background:var(--red);color:var(--white);border-radius:10px;font-size:11px;min-width:22px;height:20px;display:inline-grid;place-items:center;padding:0 6px}
+.me{margin:16px;padding:16px;background:var(--act);border-radius:10px;display:flex;gap:12px;align-items:center}
+.av{width:40px;height:40px;border-radius:50%;background:var(--yellow);color:var(--ink);display:grid;place-items:center;font-weight:700;flex:none}
+.me b{color:var(--white);display:block;font-size:13px}
+.me span{font-size:12px}
+.me button{margin-left:auto;white-space:nowrap;background:none;border:0;color:#aab1bc;cursor:pointer;font-size:12px;text-decoration:underline}
+main{min-width:0;display:flex;flex-direction:column}
+header.top{height:96px;background:var(--white);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 40px;gap:16px}
+header.top h2{font-size:18px;margin:0}
+.pill-mail{background:var(--cream);border:1px solid var(--line);border-radius:24px;padding:10px 18px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:50%}
+.menu-btn{display:none;background:none;border:0;font-size:24px;cursor:pointer}
+.content{padding:40px;max-width:1180px;width:100%}
+
+/* common */
+.btn{text-decoration:none;height:48px;padding:0 24px;border-radius:8px;border:1.5px solid transparent;font-weight:600;font-size:13px;letter-spacing:.4px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-transform:uppercase;white-space:nowrap}
+.btn.sm{height:36px;padding:0 16px;font-size:11px}
+.btn.p{background:var(--red);color:var(--white)}
+.btn.g{background:var(--white);border-color:var(--field)}
+.btn.e{background:var(--white);border-color:var(--blue);color:var(--blue)}
+.btn.d{background:var(--white);border-color:var(--red);color:var(--red)}
+.btn.dark{background:var(--ink);color:var(--white)}
+.btn:disabled{opacity:.6;cursor:progress}
+.btn .spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.card{background:var(--white);border:1px solid var(--line);border-radius:12px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px;align-items:center}
+.toolbar .grow{flex:1;min-width:200px}
+.toolbar .note{color:var(--muted);flex:1}
+.in,select.in,textarea.in{width:100%;height:48px;border:1px solid var(--field);border-radius:8px;background:var(--white);padding:0 16px;outline:none}
+textarea.in{height:auto;min-height:120px;padding:12px 16px;resize:vertical;line-height:1.5}
+.in:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(40,120,208,.15)}
+.in.bad{border-color:var(--red)}
+label.l{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px}
+.f{margin-bottom:24px}
+.err{color:var(--red);font-size:12px;margin-top:6px}
+.hint{color:var(--muted);font-size:12px;margin-top:6px}
+.banner{background:#fde4e2;color:#a52a22;border:1px solid #f5c2bd;border-radius:8px;padding:12px 16px;margin-bottom:20px}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th{text-align:left;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:600;padding:0 16px;height:56px;border-bottom:1px solid var(--line);background:#fbf9f4}
+td{padding:10px 16px;height:64px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td .acts{display:flex;gap:8px}
+.thumb{width:64px;height:44px;border-radius:6px;object-fit:cover;background:#e9e4d8;display:block}
+.tag{display:inline-block;padding:4px 10px;border-radius:12px;font-size:11px;font-weight:600}
+.tag.pub{background:#e3f3e7;color:#257a3a}.tag.draft{background:#efece5;color:var(--muted)}
+.tag.unread{background:#e2eefa;color:var(--blue)}.tag.read{background:#efece5;color:var(--muted)}.tag.archived{background:#fff4d1;color:#8a6a00}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:10px;vertical-align:-1px}
+.empty,.loading{padding:48px;text-align:center;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-bottom:24px}
+.stat{padding:24px}
+.stat .n{font-size:28px;margin:12px 0 4px}
+.stat .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.8px;font-weight:600}
+.stat .bar{height:4px;border-radius:2px;margin-top:16px}
+.grid2{display:grid;grid-template-columns:1.2fr 1fr;gap:24px}
+.card h3{font-size:11px;margin:0;padding:24px 24px 16px}
+.row-bar{display:grid;grid-template-columns:170px 1fr 30px;gap:12px;align-items:center;padding:8px 24px;font-size:13px}
+.track{height:10px;border-radius:5px;background:#efece5;overflow:hidden}
+.track i{display:block;height:100%;border-radius:5px}
+.act-row{padding:12px 24px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;font-size:13px}
+.act-row span{color:var(--muted);white-space:nowrap}
+
+/* form */
+.form-card{padding:40px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+.form-foot{display:flex;justify-content:flex-end;gap:12px;border-top:1px solid var(--line);padding-top:24px;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--field);background:var(--white);border-radius:18px;height:34px;padding:0 14px;cursor:pointer;font-size:13px}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--white)}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;height:44px;border:1.5px solid var(--field);background:var(--white);border-radius:8px;font-weight:600;font-size:12px;cursor:pointer;letter-spacing:.4px}
+.seg button.on{border-color:var(--ink);background:var(--ink);color:var(--white)}
+.drop{border:2px dashed var(--field);border-radius:10px;padding:16px;display:flex;gap:16px;align-items:center}
+.drop img{width:120px;height:82px;object-fit:cover;border-radius:6px;background:#e9e4d8}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:10px}
+.gal div{position:relative}
+.gal img{width:100%;height:76px;object-fit:cover;border-radius:6px;display:block;background:#e9e4d8}
+.gal button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(32,38,50,.85);color:#fff;cursor:pointer;line-height:1}
+.check{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:500}
+.check input{width:18px;height:18px;accent-color:var(--ink)}
+.colors{display:flex;gap:12px}
+.colors button{width:36px;height:36px;border-radius:8px;border:0;cursor:pointer;outline-offset:3px}
+.colors button.on{outline:2px solid var(--ink)}
+
+/* modal + toast */
+.ov{position:fixed;inset:0;background:rgba(32,38,50,.5);display:grid;place-items:center;padding:16px;z-index:50}
+.modal{background:var(--white);border-radius:14px;width:100%;max-width:560px;max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 12px 32px rgba(31,38,51,.18)}
+.modal .hd{padding:32px 40px 8px;display:flex;align-items:center;gap:16px}
+.modal .hd h3{font-size:14px;margin:0}
+.modal .bd{padding:16px 40px}
+.modal .ft{padding:24px 40px 32px;display:flex;justify-content:flex-end;gap:12px;border-top:1px solid var(--line);margin-top:8px}
+.warn{width:48px;height:48px;border-radius:50%;background:#fde4e2;color:var(--red);display:grid;place-items:center;font-size:16px;flex:none}
+.modal p{color:var(--muted);line-height:1.6;margin:0}
+#toasts{position:fixed;right:24px;bottom:24px;display:flex;flex-direction:column;gap:12px;z-index:60}
+.toast{width:360px;max-width:calc(100vw - 48px);background:var(--white);border:1px solid var(--line);border-left:6px solid var(--green);border-radius:10px;padding:16px 20px;box-shadow:0 12px 32px rgba(31,38,51,.18)}
+.toast.bad{border-left-color:var(--red)}
+.toast b{display:block;margin-bottom:2px}
+.toast span{color:var(--muted);font-size:13px}
+
+/* messages */
+.inbox{display:grid;grid-template-columns:420px 1fr;gap:24px;align-items:start}
+.msg{padding:16px 24px;border-bottom:1px solid var(--line);cursor:pointer;border-left:4px solid transparent}
+.msg.on{background:#fbf7ea;border-left-color:var(--red)}
+.msg .t{display:flex;justify-content:space-between;font-weight:600;margin-bottom:6px}
+.msg .s{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;gap:10px}
+.detail{padding:32px}
+.detail h3{font-size:20px;margin:0 0 8px;font-family:Poppins;font-weight:600;padding:0}
+.detail .meta{color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:20px}
+.detail .body{white-space:pre-wrap;line-height:1.7}
+.detail .foot{border-top:1px solid var(--line);margin-top:24px;padding-top:20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.info{background:#eef6fb;border:1px solid #cfe3f2;border-radius:12px;padding:20px 24px;margin-top:24px;font-size:13px;line-height:1.6}
+.info b{color:var(--blue);font-size:11px;letter-spacing:.8px;display:block;margin-bottom:4px}
+.skill{display:flex;gap:12px;align-items:center;padding:12px 24px;border-bottom:1px solid var(--line)}
+.skill:last-child{border-bottom:0}
+.skill .nm{flex:1;font-weight:500}
+.skill .mv{background:none;border:1px solid var(--field);border-radius:6px;width:32px;height:32px;cursor:pointer}
+
+@media (max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}.grid2,.inbox{grid-template-columns:1fr}}
+@media (max-width:900px){
+ #app{grid-template-columns:1fr}
+ aside{position:fixed;left:0;top:0;bottom:0;width:260px;z-index:40;transform:translateX(-100%);transition:transform .2s}
+ aside.open{transform:none}
+ .menu-btn{display:block}
+ header.top{padding:0 20px;height:72px}
+ .content{padding:20px}
+ .form-grid{grid-template-columns:1fr}
+ .form-card{padding:24px}
+ .pill-mail{display:none}
+}
+@media (max-width:560px){.stats{grid-template-columns:1fr}.row-bar{grid-template-columns:120px 1fr 24px;padding:8px 16px}.modal .hd,.modal .bd,.modal .ft{padding-left:24px;padding-right:24px}.btn{padding:0 16px}}
+</style>
+</head>
+<body>
+
+<div id="boot" class="loading">Loading…</div>
+
+<!-- LOGIN -->
+<section id="login" hidden>
+  <div style="width:100%;max-width:420px">
+    <div class="brand px" style="margin-bottom:28px;justify-content:center">▶ PORTFOLIO<small class="px">ADMIN</small></div>
+    <form class="login-card" id="loginForm" novalidate>
+      <h1 class="px">SIGN IN</h1>
+      <p class="sub">Manage the content of your portfolio website.</p>
+      <div id="loginErr" class="banner" hidden></div>
+      <div class="f"><label class="l" for="lEmail">Email</label><input class="in" id="lEmail" type="email" autocomplete="username" placeholder="you@example.com"><div class="err" data-for="lEmail"></div></div>
+      <div class="f"><label class="l" for="lPass">Password</label><input class="in" id="lPass" type="password" autocomplete="current-password" placeholder="••••••••"><div class="err" data-for="lPass"></div></div>
+      <button class="btn p" id="loginBtn" style="width:100%;justify-content:center">Sign in</button>
+    </form>
+  </div>
+</section>
+
+<!-- APP -->
+<div id="app" hidden>
+  <aside id="side">
+    <div class="brand px">▶ PORTFOLIO<small class="px" style="position:absolute;margin-top:22px">ADMIN</small></div>
+    <nav id="nav">
+      <a href="#overview" data-r="overview">Overview</a>
+      <a href="#projects" data-r="projects">Projects</a>
+      <a href="#categories" data-r="categories">Categories</a>
+      <a href="#experience" data-r="experience">Experience</a>
+      <a href="#skills" data-r="skills">Skills</a>
+      <a href="#messages" data-r="messages">Messages <span class="badge" id="unreadBadge" hidden>0</span></a>
+    </nav>
+    <div class="me"><div class="av" id="meAv">A</div><div><b id="meName">Admin</b><span>Administrator</span></div><button id="logout">Log out</button></div>
+  </aside>
+  <main>
+    <header class="top"><div style="display:flex;align-items:center;gap:12px"><button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button><h2 class="px" id="pageTitle">Overview</h2></div><div class="pill-mail" id="meMail"></div></header>
+    <div class="content" id="view"></div>
+  </main>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+(function(){
+"use strict";
+var SUPA_URL="https://bzfsuzhvrzkijbekjqdk.supabase.co";
+var SUPA_KEY="sb_publishable_bZoxmBVmgxrXHQ0tByB2BA_j3SLKl9H"; // publishable key, safe in the browser (RLS protects the data)
+var db=supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+var COLORS={red:"#e83b32",green:"#38a852",yellow:"#ffc928",blue:"#2878d0",sky:"#6cdae7"};
+var ICONS=["ui","game","code","cube","identity","anim","lens","xr","camera"];
+var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var view=$("#view"), user=null, profile=null, S={};
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function img(u){if(!u)return "";return /^(https?:|data:)/.test(u)?u:"../"+u.replace(/^\/+/,"")}
+function slugify(s){return String(s||"").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/&/g," and ").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")}
+function fmtDate(d,t){if(!d)return "";var x=new Date(d);return x.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})+(t?" · "+x.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit"}):"")}
+function isUrl(s){try{var u=new URL(s);return u.protocol==="http:"||u.protocol==="https:"}catch(e){return false}}
+function nice(err){if(!err)return "Something went wrong.";var m=err.message||String(err);
+  if(err.code==="23505")return "That value is already used by another record (it must be unique).";
+  if(err.code==="23514")return "Some values are not allowed. Check the fields and try again.";
+  if(err.code==="42501"||/row-level security/i.test(m))return "You don't have permission to do this. Sign in again as an admin.";
+  if(/Failed to fetch|NetworkError/i.test(m))return "Can't reach the database. Check your connection and try again.";
+  return m}
+
+function toast(title,sub,bad){var t=document.createElement("div");t.className="toast"+(bad?" bad":"");t.innerHTML="<b>"+esc(title)+"</b><span>"+esc(sub||"")+"</span>";$("#toasts").appendChild(t);setTimeout(function(){t.remove()},4200)}
+function busy(btn,on,label){if(!btn)return;if(on){btn.dataset.l=btn.innerHTML;btn.disabled=true;btn.innerHTML='<span class="spin"></span>'+(label||"Saving…")}else{btn.disabled=false;if(btn.dataset.l)btn.innerHTML=btn.dataset.l}}
+function fieldErr(form,id,msg){var i=$("#"+id,form),e=$('[data-for="'+id+'"]',form);if(i)i.classList.toggle("bad",!!msg);if(e)e.textContent=msg||""}
+function clearErrs(form){$$(".bad",form).forEach(function(x){x.classList.remove("bad")});$$(".err",form).forEach(function(x){x.textContent=""})}
+
+function confirmBox(o){return new Promise(function(res){
+  var ov=document.createElement("div");ov.className="ov";
+  ov.innerHTML='<div class="modal" role="dialog" aria-modal="true"><div class="hd"><div class="warn px">!</div><h3 class="px">'+esc(o.title)+'</h3></div><div class="bd"><p>'+o.text+'</p></div><div class="ft"><button class="btn g" data-x>Cancel</button><button class="btn p" data-ok>'+esc(o.ok||"Delete")+'</button></div></div>';
+  document.body.appendChild(ov);
+  var close=function(v){ov.remove();res(v)};
+  $("[data-x]",ov).onclick=function(){close(null)};ov.onclick=function(e){if(e.target===ov)close(null)};
+  $("[data-ok]",ov).onclick=function(){close($("[data-ok]",ov))};
+})}
+function modal(title,bodyHtml,okLabel){var ov=document.createElement("div");ov.className="ov";
+  ov.innerHTML='<form class="modal" novalidate><div class="hd"><h3 class="px">'+esc(title)+'</h3></div><div class="bd">'+bodyHtml+'</div><div class="ft"><button type="button" class="btn g" data-x>Cancel</button><button class="btn p" data-ok>'+esc(okLabel||"Save")+'</button></div></form>';
+  document.body.appendChild(ov);$("[data-x]",ov).onclick=function(){ov.remove()};ov.addEventListener("mousedown",function(e){if(e.target===ov)ov.remove()});return ov}
+
+/* ---------- auth & routing ---------- */
+async function checkAdmin(u){var r=await db.from("admin_profiles").select("full_name,role").eq("id",u.id).maybeSingle();if(r.error)throw r.error;return r.data}
+async function start(){
+  var s=(await db.auth.getSession()).data.session;
+  if(s){try{profile=await checkAdmin(s.user)}catch(e){profile=null}
+    if(profile){user=s.user}else{await db.auth.signOut()}}
+  $("#boot").hidden=true;route();
+  db.auth.onAuthStateChange(function(ev,sess){if(ev==="SIGNED_OUT"){user=null;profile=null;location.hash="#login";route()}});
+}
+var ROUTES={overview:["Overview",renderOverview],projects:["Projects",renderProjects],"project-new":["Add Project",function(){renderProjectForm(null)}],"project-edit":["Edit Project",function(id){renderProjectForm(id)}],categories:["Categories",renderCategories],experience:["Experience",renderExperience],skills:["Skills",renderSkills],messages:["Messages",renderMessages]};
+function route(){
+  var h=(location.hash||"").replace(/^#/,""), parts=h.split("/"), r=parts[0];
+  if(!user){ // protect every dashboard route
+    if(r!=="login"){history.replaceState(null,"","#login")}
+    $("#app").hidden=true;$("#login").hidden=false;$("#lEmail").focus();return}
+  if(!r||r==="login"||!ROUTES[r]){history.replaceState(null,"","#overview");r="overview";parts=["overview"]}
+  $("#login").hidden=true;$("#app").hidden=false;
+  $("#meName").textContent=profile.full_name||"Admin";$("#meAv").textContent=(profile.full_name||"A").split(/\s+/).map(function(x){return x[0]}).join("").slice(0,2).toUpperCase();$("#meMail").textContent=user.email;
+  var navKey=r.indexOf("project")===0?"projects":r;
+  $$("#nav a").forEach(function(a){a.classList.toggle("on",a.dataset.r===navKey)});
+  $("#pageTitle").textContent=ROUTES[r][0];document.title=ROUTES[r][0]+" · Portfolio Admin";
+  $("#side").classList.remove("open");window.scrollTo(0,0);
+  view.innerHTML='<div class="loading">Loading…</div>';
+  ROUTES[r][1](parts[1]);refreshBadge();
+}
+window.addEventListener("hashchange",route);
+$("#menuBtn").onclick=function(){$("#side").classList.toggle("open")};
+
+$("#loginForm").addEventListener("submit",async function(e){
+  e.preventDefault();var f=this;clearErrs(f);$("#loginErr").hidden=true;
+  var em=$("#lEmail").value.trim(),pw=$("#lPass").value,ok=true;
+  if(!em){fieldErr(f,"lEmail","Enter your email.");ok=false}else if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){fieldErr(f,"lEmail","Enter a valid email address.");ok=false}
+  if(!pw){fieldErr(f,"lPass","Enter your password.");ok=false}
+  if(!ok)return;
+  var b=$("#loginBtn");busy(b,true,"Signing in…");
+  try{
+    var r=await db.auth.signInWithPassword({email:em,password:pw});
+    if(r.error)throw r.error;
+    var p=await checkAdmin(r.data.user);
+    if(!p){await db.auth.signOut();throw {message:"This account is not an admin."}}
+    user=r.data.user;profile=p;$("#lPass").value="";location.hash="#overview";route();
+  }catch(err){var m=err.message||"";
+    $("#loginErr").textContent=/invalid login credentials/i.test(m)?"Wrong email or password.":/email not confirmed/i.test(m)?"This email address hasn't been confirmed yet.":/Failed to fetch/i.test(m)?"Can't reach the server. Check your connection.":m||"Sign in failed.";
+    $("#loginErr").hidden=false}
+  finally{busy(b,false)}
+});
+$("#logout").onclick=async function(){await db.auth.signOut();toast("Signed out","See you next time.")};
+
+async function refreshBadge(){var r=await db.from("contact_messages").select("id",{count:"exact",head:true}).eq("status","unread");var n=r.count||0,b=$("#unreadBadge");b.textContent=n;b.hidden=!n}
+
+/* ---------- overview ---------- */
+async function renderOverview(){
+  try{
+    var q=await Promise.all([db.from("projects").select("id,status,category_id,title,updated_at"),db.from("categories").select("id,name,color").order("sort_order"),db.from("contact_messages").select("id,name,subject,status,created_at").order("created_at",{ascending:false}).limit(5)]);
+    q.forEach(function(x){if(x.error)throw x.error});
+    var P=q[0].data,C=q[1].data,M=q[2].data,pub=P.filter(function(p){return p.status==="published"}).length,unread=M.filter(function(m){return m.status==="unread"}).length;
+    var cnt={};P.forEach(function(p){cnt[p.category_id||"none"]=(cnt[p.category_id||"none"]||0)+1});var max=Math.max.apply(null,[1].concat(Object.values(cnt)));
+    var recent=P.slice().sort(function(a,b){return new Date(b.updated_at)-new Date(a.updated_at)}).slice(0,5);
+    var stat=function(n,k,c){return '<div class="card stat"><div class="k">'+k+'</div><div class="n px">'+n+'</div><div class="bar" style="background:'+c+'"></div></div>'};
+    view.innerHTML='<div class="stats">'+stat(P.length,"Total projects",COLORS.red)+stat(pub,"Published",COLORS.green)+stat(C.length,"Categories",COLORS.yellow)+stat('<span id="ovUnread">…</span>',"Unread messages",COLORS.blue)+'</div>'+
+    '<div class="grid2"><div class="card"><h3 class="px">PROJECTS BY CATEGORY</h3><div style="padding-bottom:16px">'+C.map(function(c){var n=cnt[c.id]||0;return '<div class="row-bar"><span>'+esc(c.name)+'</span><div class="track"><i style="width:'+(n/max*100)+'%;background:'+(COLORS[c.color]||COLORS.sky)+'"></i></div><b>'+n+'</b></div>'}).join("")+(cnt.none?'<div class="row-bar"><span>Uncategorized</span><div class="track"><i style="width:'+(cnt.none/max*100)+'%;background:var(--ph)"></i></div><b>'+cnt.none+'</b></div>':"")+'</div></div>'+
+    '<div class="card"><h3 class="px">RECENTLY UPDATED</h3>'+recent.map(function(p){return '<div class="act-row"><a href="#project-edit/'+p.id+'" style="color:inherit">'+esc(p.title)+'</a><span>'+fmtDate(p.updated_at)+'</span></div>'}).join("")+
+    '<h3 class="px" style="padding-top:24px">LATEST MESSAGES</h3>'+(M.length?M.map(function(m){return '<div class="act-row"><a href="#messages/'+m.id+'" style="color:inherit">'+esc(m.name)+(m.subject?" – "+esc(m.subject):"")+'</a><span class="tag '+m.status+'">'+m.status+'</span></div>'}).join(""):'<div class="act-row"><span>No messages yet.</span></div>')+'</div></div>';
+    var u=await db.from("contact_messages").select("id",{count:"exact",head:true}).eq("status","unread");$("#ovUnread").textContent=u.count||0;
+  }catch(e){view.innerHTML='<div class="banner">'+esc(nice(e))+'</div>'}
+}
+
+/* ---------- projects ---------- */
+async function loadCats(){var r=await db.from("categories").select("*").order("sort_order");if(r.error)throw r.error;return r.data}
+async function renderProjects(){
+  try{
+    var q=await Promise.all([db.from("projects").select("id,title,slug,status,show_on_work,thumbnail_url,updated_at,sort_order,category_id,categories(name)"),loadCats()]);
+    if(q[0].error)throw q[0].error;S.projects=q[0].data;S.cats=q[1];
+  }catch(e){view.innerHTML='<div class="banner">'+esc(nice(e))+'</div>';return}
+  var f=S.pf||(S.pf={q:"",cat:"",st:"",sort:"updated"});
+  view.innerHTML='<div class="toolbar"><input class="in grow" id="pq" placeholder="Search projects…" value="'+esc(f.q)+'">'+
+   '<select class="in" id="pcat" style="width:auto"><option value="">Category: All</option>'+S.cats.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join("")+'<option value="none">Uncategorized</option></select>'+
+   '<select class="in" id="pst" style="width:auto"><option value="">Status: All</option><option value="published">Published</option><option value="draft">Draft</option></select>'+
+   '<select class="in" id="psort" style="width:auto"><option value="updated">Sort: Last updated</option><option value="title">Sort: Title A–Z</option><option value="order">Sort: Site order</option></select>'+
+   '<a class="btn p" href="#project-new">+ Add project</a></div><div class="card tbl-wrap" id="ptbl"></div>';
+  $("#pcat").value=f.cat;$("#pst").value=f.st;$("#psort").value=f.sort;
+  ["pq","pcat","pst","psort"].forEach(function(id){$("#"+id).addEventListener("input",function(){f.q=$("#pq").value;f.cat=$("#pcat").value;f.st=$("#pst").value;f.sort=$("#psort").value;drawProjects()})});
+  drawProjects();
+}
+function drawProjects(){
+  var f=S.pf,q=f.q.trim().toLowerCase();
+  var rows=S.projects.filter(function(p){return (!q||p.title.toLowerCase().indexOf(q)>-1||p.slug.indexOf(q)>-1)&&(!f.cat||(f.cat==="none"?!p.category_id:p.category_id===f.cat))&&(!f.st||p.status===f.st)});
+  rows.sort(f.sort==="title"?function(a,b){return a.title.localeCompare(b.title)}:f.sort==="order"?function(a,b){return a.sort_order-b.sort_order}:function(a,b){return new Date(b.updated_at)-new Date(a.updated_at)});
+  $("#ptbl").innerHTML=rows.length?'<table><thead><tr><th>Thumbnail</th><th>Title</th><th>Category</th><th>Status</th><th>Work page</th><th>Updated</th><th>Actions</th></tr></thead><tbody>'+rows.map(function(p){
+    return '<tr><td>'+(p.thumbnail_url?'<img class="thumb" src="'+esc(img(p.thumbnail_url))+'" alt="" loading="lazy">':'<div class="thumb"></div>')+'</td><td><b>'+esc(p.title)+'</b></td><td>'+esc(p.categories?p.categories.name:"Uncategorized")+'</td><td><span class="tag '+(p.status==="published"?"pub":"draft")+'">'+(p.status==="published"?"Published":"Draft")+'</span></td><td>'+(p.show_on_work?"Shown":'<span style="color:var(--muted)">Hidden</span>')+'</td><td class="mono">'+fmtDate(p.updated_at)+'</td><td><div class="acts"><a class="btn e sm" href="#project-edit/'+p.id+'">Edit</a><button class="btn d sm" data-del="'+p.id+'">Delete</button></div></td></tr>'}).join("")+'</tbody></table>'
+   :'<div class="empty">'+(S.projects.length?"No projects match these filters.":"No projects yet. Add your first one.")+'</div>';
+  $$("[data-del]",$("#ptbl")).forEach(function(b){b.onclick=function(){deleteProject(b.dataset.del)}});
+}
+async function deleteProject(id){
+  var p=S.projects.find(function(x){return x.id===id});
+  var c=await db.from("project_images").select("id",{count:"exact",head:true}).eq("project_id",id),t=await db.from("project_tools").select("tool_id",{count:"exact",head:true}).eq("project_id",id);
+  var btn=await confirmBox({title:"DELETE PROJECT?",text:"This will permanently delete <b>"+esc(p.title)+"</b>. Its "+(c.count||0)+" gallery image(s) and "+(t.count||0)+" tool link(s) are deleted with it. This can't be undone.",ok:"Delete project"});
+  if(!btn)return;
+  var r=await db.from("projects").delete().eq("id",id).select("id");
+  if(r.error||!r.data.length){toast("Couldn't delete",r.error?nice(r.error):"You don't have permission to delete this project.",true);return}
+  S.projects=S.projects.filter(function(x){return x.id!==id});drawProjects();toast("Project deleted",p.title+", its images and tool links were removed.");
+}
+
+async function upload(bucket,file){
+  if(!/^image\/(png|jpe?g|webp|gif)$/.test(file.type))throw {message:"Use a PNG, JPG, WEBP or GIF image."};
+  if(file.size>5*1024*1024)throw {message:"Image is larger than 5 MB."};
+  var ext=(file.name.split(".").pop()||"jpg").toLowerCase(),path=Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
+  var r=await db.storage.from(bucket).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+  if(r.error)throw r.error;return db.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+}
+
+async function renderProjectForm(id){
+  var p={title:"",slug:"",tagline:"",description:"",category_id:"",label:"",project_type:"",project_url:"",repository_url:"",video_url:"",thumbnail_url:"",status:"draft",show_on_work:false,project_date:""},toolsOn=[],gallery=[];
+  try{
+    var q=await Promise.all([loadCats(),db.from("tools").select("id,name").order("name"),id?db.from("projects").select("*,project_tools(tool_id),project_images(id,image_url,alt_text,sort_order)").eq("id",id).maybeSingle():Promise.resolve({data:null})]);
+    if(q[1].error)throw q[1].error;if(q[2].error)throw q[2].error;
+    var cats=q[0],tools=q[1].data;
+    if(id){if(!q[2].data){view.innerHTML='<div class="banner">Project not found.</div><a class="btn g" href="#projects">Back to projects</a>';return}
+      p=q[2].data;toolsOn=(p.project_tools||[]).map(function(x){return x.tool_id});gallery=(p.project_images||[]).sort(function(a,b){return a.sort_order-b.sort_order})}
+  }catch(e){view.innerHTML='<div class="banner">'+esc(nice(e))+'</div>';return}
+  var origGallery=gallery.map(function(g){return g.id}),slugTouched=!!id;
+  var v=function(x){return esc(x==null?"":x)};
+  view.innerHTML='<form class="card form-card" id="pf" novalidate><div id="pfErr" class="banner" hidden></div><div class="form-grid"><div>'+
+   '<div class="f"><label class="l" for="fTitle">Project title *</label><input class="in" id="fTitle" maxlength="120" value="'+v(p.title)+'"><div class="err" data-for="fTitle"></div></div>'+
+   '<div class="f"><label class="l" for="fSlug">Slug (page address) *</label><input class="in" id="fSlug" value="'+v(p.slug)+'"><div class="hint">Shown as #project-<span id="slugPrev">'+v(p.slug)+'</span> on the site</div><div class="err" data-for="fSlug"></div></div>'+
+   '<div class="f"><label class="l" for="fTag">Tagline</label><input class="in" id="fTag" maxlength="160" value="'+v(p.tagline)+'"></div>'+
+   '<div class="f"><label class="l" for="fDesc">Description *</label><textarea class="in" id="fDesc" rows="6">'+v(p.description)+'</textarea><div class="err" data-for="fDesc"></div></div>'+
+   '<div class="f"><label class="l" for="fUrl">Project link</label><input class="in" id="fUrl" placeholder="https://" value="'+v(p.project_url)+'"><div class="err" data-for="fUrl"></div></div>'+
+   '<div class="f"><label class="l" for="fRepo">Repository link</label><input class="in" id="fRepo" placeholder="https://github.com/…" value="'+v(p.repository_url)+'"><div class="err" data-for="fRepo"></div></div>'+
+   '<div class="f"><label class="l">Gallery images</label><input type="file" id="fGal" accept="image/*" multiple hidden><button type="button" class="btn g sm" id="galBtn">+ Add images</button><div class="gal" id="galList"></div><div class="err" data-for="fGal"></div></div>'+
+   '</div><div>'+
+   '<div class="f"><label class="l" for="fCat">Category *</label><select class="in" id="fCat"><option value="">Choose a category</option>'+cats.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join("")+'</select><div class="err" data-for="fCat"></div></div>'+
+   '<div class="f"><label class="l" for="fLabel">Project label</label><input class="in" id="fLabel" placeholder="e.g. MOBILE APP" value="'+v(p.label)+'"></div>'+
+   '<div class="f"><label class="l" for="fVideo">Video URL</label><input class="in" id="fVideo" placeholder="media/name.mp4 or https://" value="'+v(p.video_url)+'"></div>'+
+   '<div class="f"><label class="l">Thumbnail *</label><div class="drop"><img id="thPrev" alt="" src="'+esc(img(p.thumbnail_url))+'"'+(p.thumbnail_url?"":" hidden")+'><div><input type="file" id="fThumb" accept="image/*" hidden><button type="button" class="btn g sm" id="thBtn">Upload image</button><div class="hint">PNG, JPG or WEBP, up to 5 MB</div></div></div><div class="err" data-for="fThumb"></div></div>'+
+   '<div class="f"><label class="l">Tools / technologies</label><div class="chips" id="toolChips">'+tools.map(function(t){return '<button type="button" class="chip'+(toolsOn.indexOf(t.id)>-1?" on":"")+'" data-t="'+t.id+'">'+esc(t.name)+'</button>'}).join("")+'</div></div>'+
+   '<div class="f"><label class="l">Status</label><div class="seg" id="fStatus"><button type="button" data-v="draft">Draft</button><button type="button" data-v="published">Published</button></div><div class="hint">Only published projects appear on the website.</div></div>'+
+   '<div class="f"><label class="check"><input type="checkbox" id="fWork"'+(p.show_on_work?" checked":"")+'> Show on Work page</label></div>'+
+   '</div></div><div class="form-foot"><a class="btn g" href="#projects">Cancel</a><button class="btn p" id="pfSave">'+(id?"Save changes":"Save project")+'</button></div></form>';
+  var F=$("#pf");$("#fCat").value=p.category_id||"";
+  var status=p.status;var setSt=function(s){status=s;$$("#fStatus button").forEach(function(b){b.classList.toggle("on",b.dataset.v===s)})};setSt(status);
+  $$("#fStatus button").forEach(function(b){b.onclick=function(){setSt(b.dataset.v)}});
+  $("#fTitle").addEventListener("input",function(){if(!slugTouched){$("#fSlug").value=slugify(this.value);$("#slugPrev").textContent=$("#fSlug").value}});
+  $("#fSlug").addEventListener("input",function(){slugTouched=true;$("#slugPrev").textContent=this.value});
+  $$("#toolChips .chip").forEach(function(c){c.onclick=function(){c.classList.toggle("on")}});
+  var thumbFile=null,thumbUrl=p.thumbnail_url||"";
+  $("#thBtn").onclick=function(){$("#fThumb").click()};
+  $("#fThumb").onchange=function(){var fl=this.files[0];if(!fl)return;thumbFile=fl;var pv=$("#thPrev");pv.src=URL.createObjectURL(fl);pv.hidden=false;fieldErr(F,"fThumb","")};
+  var newGal=[];
+  var drawGal=function(){$("#galList").innerHTML=gallery.map(function(g,i){return '<div><img src="'+esc(img(g.image_url))+'" alt=""><button type="button" data-g="'+i+'" title="Remove">×</button></div>'}).join("")+newGal.map(function(f,i){return '<div><img src="'+URL.createObjectURL(f)+'" alt=""><button type="button" data-n="'+i+'" title="Remove">×</button></div>'}).join("");
+    $$("[data-g]",$("#galList")).forEach(function(b){b.onclick=function(){gallery.splice(+b.dataset.g,1);drawGal()}});
+    $$("[data-n]",$("#galList")).forEach(function(b){b.onclick=function(){newGal.splice(+b.dataset.n,1);drawGal()}})};
+  drawGal();
+  $("#galBtn").onclick=function(){$("#fGal").click()};
+  $("#fGal").onchange=function(){newGal=newGal.concat(Array.prototype.slice.call(this.files));this.value="";drawGal()};
+
+  F.addEventListener("submit",async function(e){
+    e.preventDefault();clearErrs(F);$("#pfErr").hidden=true;
+    var d={title:$("#fTitle").value.trim(),slug:$("#fSlug").value.trim(),tagline:$("#fTag").value.trim()||null,description:$("#fDesc").value.trim(),category_id:$("#fCat").value||null,label:$("#fLabel").value.trim()||null,video_url:$("#fVideo").value.trim()||null,project_url:$("#fUrl").value.trim()||null,repository_url:$("#fRepo").value.trim()||null,status:status,show_on_work:$("#fWork").checked};
+    var ok=true,first=null,bad=function(id,m){fieldErr(F,id,m);ok=false;first=first||id};
+    if(!d.title)bad("fTitle","Project title is required.");
+    if(!d.slug)bad("fSlug","Slug is required.");else if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(d.slug))bad("fSlug","Use lowercase letters, numbers and dashes only.");
+    else if(S.projects&&S.projects.some(function(x){return x.slug===d.slug&&x.id!==id}))bad("fSlug","Another project already uses this slug.");
+    if(!d.description)bad("fDesc","Description is required.");else if(d.description.length<20)bad("fDesc","Write at least 20 characters.");
+    if(!d.category_id)bad("fCat","Choose a category.");
+    if(d.project_url&&!isUrl(d.project_url))bad("fUrl","Enter a full link starting with https://");
+    if(d.repository_url&&!isUrl(d.repository_url))bad("fRepo","Enter a full link starting with https://");
+    if(!thumbFile&&!thumbUrl)bad("fThumb","Upload a thumbnail image.");
+    if(!ok){$("#pfErr").textContent="Please fix the highlighted fields.";$("#pfErr").hidden=false;$("#"+first).focus();return}
+    var b=$("#pfSave");busy(b,true,"Saving…");
+    try{
+      if(thumbFile){thumbUrl=await upload("project-thumbnails",thumbFile)}
+      d.thumbnail_url=thumbUrl;
+      var pid=id,r;
+      if(id){r=await db.from("projects").update(d).eq("id",id).select("id").single()}
+      else{d.created_by=user.id;r=await db.from("projects").insert(d).select("id").single()}
+      if(r.error)throw r.error;pid=r.data.id;
+      // tools: replace links
+      var del=await db.from("project_tools").delete().eq("project_id",pid);if(del.error)throw del.error;
+      var chosen=$$("#toolChips .chip.on").map(function(c){return {project_id:pid,tool_id:c.dataset.t}});
+      if(chosen.length){var ins=await db.from("project_tools").insert(chosen);if(ins.error)throw ins.error}
+      // gallery: remove deleted, add new
+      var keep=gallery.map(function(g){return g.id}),gone=origGallery.filter(function(x){return keep.indexOf(x)<0});
+      if(gone.length){var dg=await db.from("project_images").delete().in("id",gone);if(dg.error)throw dg.error}
+      if(newGal.length){var rows=[];for(var i=0;i<newGal.length;i++){rows.push({project_id:pid,image_url:await upload("project-gallery",newGal[i]),alt_text:d.title+" screen "+(gallery.length+i+1),sort_order:gallery.length+i+1})}
+        var ig=await db.from("project_images").insert(rows);if(ig.error)throw ig.error}
+      toast("Project saved",d.title+(id?" has been updated.":" has been added."));
+      S.projects=null;location.hash="#projects";
+    }catch(err){$("#pfErr").textContent=nice(err);$("#pfErr").hidden=false;window.scrollTo(0,0);toast("Couldn't save",nice(err),true)}
+    finally{busy(b,false)}
+  });
+}
+
+/* ---------- categories ---------- */
+async function renderCategories(){
+  try{var q=await Promise.all([loadCats(),db.from("projects").select("id,title,category_id")]);if(q[1].error)throw q[1].error;S.cats=q[0];S.catProjects=q[1].data}
+  catch(e){view.innerHTML='<div class="banner">'+esc(nice(e))+'</div>';return}
+  var cnt=function(id){return S.catProjects.filter(function(p){return p.category_id===id})};
+  view.innerHTML='<div class="toolbar"><span class="note">'+S.cats.length+' categories · shown on the Worlds and Work pages</span><button class="btn p" id="addCat">+ Add category</button></div><div class="card tbl-wrap">'+(S.cats.length?'<table><thead><tr><th>Name</th><th>Description</th><th>Slug</th><th>Projects</th><th>Order</th><th>Actions</th></tr></thead><tbody>'+S.cats.map(function(c){var n=cnt(c.id).length;return '<tr><td><b><span class="sw" style="background:'+(COLORS[c.color]||COLORS.sky)+'"></span>'+esc(c.name)+'</b></td><td style="color:var(--muted);max-width:280px">'+esc(c.description||"")+'</td><td class="mono">'+esc(c.slug)+'</td><td>'+n+' project'+(n===1?"":"s")+'</td><td>'+c.sort_order+'</td><td><div class="acts"><button class="btn e sm" data-edit="'+c.id+'">Edit</button><button class="btn d sm" data-del="'+c.id+'">Delete</button></div></td></tr>'}).join("")+'</tbody></table>':'<div class="empty">No categories yet.</div>')+'</div>';
+  $("#addCat").onclick=function(){catModal(null)};
+  $$("[data-edit]").forEach(function(b){b.onclick=function(){catModal(S.cats.find(function(c){return c.id===b.dataset.edit}))}});
+  $$("[data-del]").forEach(function(b){b.onclick=async function(){
+    var c=S.cats.find(function(x){return x.id===b.dataset.del}),ps=cnt(c.id);
+    var ok=await confirmBox({title:"DELETE CATEGORY?",text:"<b>"+esc(c.name)+"</b> "+(ps.length?"has "+ps.length+" project(s) ("+esc(ps.map(function(p){return p.title}).join(", "))+"). The projects are kept and become Uncategorized until you choose a new category for them.":"has no projects. Only the category is removed."),ok:"Delete category"});
+    if(!ok)return;busy(ok,true,"Deleting…");
+    var r=await db.from("categories").delete().eq("id",c.id).select("id");
+    if(r.error||!r.data.length){toast("Couldn't delete",r.error?nice(r.error):"Permission denied.",true);return}
+    toast("Category deleted",c.name+" was removed.");renderCategories()}});
+}
+function catModal(c){
+  var ed=!!c;c=c||{name:"",slug:"",description:"",color:"yellow",icon:"ui",sort_order:(S.cats.reduce(function(m,x){return Math.max(m,x.sort_order)},0)+1)};
+  var ov=modal(ed?"EDIT CATEGORY":"ADD CATEGORY",
+   '<div class="f"><label class="l" for="cName">Category name *</label><input class="in" id="cName" maxlength="60" value="'+esc(c.name)+'"><div class="err" data-for="cName"></div></div>'+
+   '<div class="f"><label class="l" for="cSlug">Slug *</label><input class="in" id="cSlug" value="'+esc(c.slug)+'"><div class="err" data-for="cSlug"></div></div>'+
+   '<div class="f"><label class="l" for="cDesc">Description</label><textarea class="in" id="cDesc" rows="3" maxlength="240">'+esc(c.description||"")+'</textarea></div>'+
+   '<div class="f" style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-end"><div><label class="l">Colour</label><div class="colors" id="cCol">'+Object.keys(COLORS).map(function(k){return '<button type="button" data-c="'+k+'" title="'+k+'" style="background:'+COLORS[k]+'"></button>'}).join("")+'</div></div>'+
+   '<div><label class="l" for="cIcon">Icon</label><select class="in" id="cIcon" style="width:130px">'+ICONS.map(function(i){return '<option>'+i+'</option>'}).join("")+'</select></div>'+
+   '<div><label class="l" for="cOrd">Sort order</label><input class="in" id="cOrd" type="number" min="0" style="width:110px" value="'+esc(c.sort_order)+'"><div class="err" data-for="cOrd"></div></div></div>',ed?"Save category":"Add category");
+  var color=c.color||"yellow",setC=function(k){color=k;$$("#cCol button",ov).forEach(function(b){b.classList.toggle("on",b.dataset.c===k)})};setC(color);
+  $$("#cCol button",ov).forEach(function(b){b.onclick=function(){setC(b.dataset.c)}});
+  $("#cIcon",ov).value=c.icon||"ui";
+  var touched=ed;$("#cName",ov).addEventListener("input",function(){if(!touched)$("#cSlug",ov).value=slugify(this.value)});$("#cSlug",ov).addEventListener("input",function(){touched=true});
+  $("#cName",ov).focus();
+  ov.addEventListener("submit",async function(e){e.preventDefault();clearErrs(ov);
+    var d={name:$("#cName",ov).value.trim(),slug:$("#cSlug",ov).value.trim(),description:$("#cDesc",ov).value.trim()||null,color:color,icon:$("#cIcon",ov).value,sort_order:parseInt($("#cOrd",ov).value,10)},ok=true;
+    if(!d.name){fieldErr(ov,"cName","Category name is required.");ok=false}else if(S.cats.some(function(x){return x.name.toLowerCase()===d.name.toLowerCase()&&(!ed||x.id!==c.id)})){fieldErr(ov,"cName","A category with this name already exists.");ok=false}
+    if(!d.slug){fieldErr(ov,"cSlug","Slug is required.");ok=false}else if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(d.slug)){fieldErr(ov,"cSlug","Use lowercase letters, numbers and dashes only.");ok=false}else if(S.cats.some(function(x){return x.slug===d.slug&&(!ed||x.id!==c.id)})){fieldErr(ov,"cSlug","Another category uses this slug.");ok=false}
+    if(isNaN(d.sort_order)||d.sort_order<0){fieldErr(ov,"cOrd","Enter 0 or more.");ok=false}
+    if(!ok)return;var b=$("[data-ok]",ov);busy(b,true);
+    var r=ed?await db.from("categories").update(d).eq("id",c.id).select("id"):await db.from("categories").insert(d).select("id");
+    busy(b,false);
+    if(r.error||!r.data.length){toast("Couldn't save",r.error?nice(r.error):"Permission denied.",true);return}
+    ov.remove();toast("Category saved",d.name+(ed?" has been updated.":" has been added."));renderCategories()});
+}
+
+/* ---------- experience ---------- */
+async function renderExperience(){
+  var r=await db.from("experience").select("*").order("sort_order");
+  if(r.error){view.innerHTML='<div class="banner">'+esc(nice(r.error))+'</div>';return}
+  S.exp=r.data;
+  view.innerHTML='<div class="toolbar"><span class="note">Work experience shown on the Resume and Home pages</span><button class="btn p" id="addExp">+ Add experience</button></div><div class="card tbl-wrap">'+(S.exp.length?'<table><thead><tr><th>Logo</th><th>Organization</th><th>Role</th><th>Description</th><th>Order</th><th>Actions</th></tr></thead><tbody>'+S.exp.map(function(x){return '<tr><td>'+(x.logo_url?'<img class="thumb" style="object-fit:contain;background:#fff;border:1px solid var(--line)" src="'+esc(img(x.logo_url))+'" alt="">':'<div class="thumb" style="display:grid;place-items:center;background:'+(COLORS[x.color]||COLORS.sky)+'"></div>')+'</td><td><b><span class="sw" style="background:'+(COLORS[x.color]||COLORS.sky)+'"></span>'+esc(x.organization)+'</b></td><td>'+esc(x.role)+'</td><td style="color:var(--muted);max-width:260px">'+esc(x.description||"")+'</td><td>'+x.sort_order+'</td><td><div class="acts"><button class="btn e sm" data-edit="'+x.id+'">Edit</button><button class="btn d sm" data-del="'+x.id+'">Delete</button></div></td></tr>'}).join("")+'</tbody></table>':'<div class="empty">No experience yet.</div>')+'</div>';
+  $("#addExp").onclick=function(){expModal(null)};
+  $$("[data-edit]").forEach(function(b){b.onclick=function(){expModal(S.exp.find(function(x){return x.id===b.dataset.edit}))}});
+  $$("[data-del]").forEach(function(b){b.onclick=async function(){var x=S.exp.find(function(y){return y.id===b.dataset.del});
+    var ok=await confirmBox({title:"DELETE EXPERIENCE?",text:"<b>"+esc(x.organization)+"</b> ("+esc(x.role)+") will be removed from the Resume and Home pages.",ok:"Delete"});if(!ok)return;
+    var r=await db.from("experience").delete().eq("id",x.id).select("id");if(r.error||!r.data.length){toast("Couldn't delete",r.error?nice(r.error):"Permission denied.",true);return}
+    toast("Experience deleted",x.organization+" was removed.");renderExperience()}});
+}
+function expModal(x){
+  var ed=!!x;x=x||{organization:"",role:"",description:"",color:"sky",logo_url:"",sort_order:(S.exp.reduce(function(m,y){return Math.max(m,y.sort_order)},0)+1)};
+  var ov=modal(ed?"EDIT EXPERIENCE":"ADD EXPERIENCE",
+   '<div class="f"><label class="l" for="eOrg">Organization *</label><input class="in" id="eOrg" maxlength="80" value="'+esc(x.organization)+'"><div class="err" data-for="eOrg"></div></div>'+
+   '<div class="f"><label class="l" for="eRole">Role *</label><input class="in" id="eRole" maxlength="80" value="'+esc(x.role)+'"><div class="err" data-for="eRole"></div></div>'+
+   '<div class="f"><label class="l" for="eDesc">Description</label><textarea class="in" id="eDesc" rows="3" maxlength="240">'+esc(x.description||"")+'</textarea></div>'+
+   '<div class="f"><label class="l">Logo</label><div class="drop"><img id="eLogoPrev" style="object-fit:contain;background:#fff" alt="" src="'+esc(img(x.logo_url))+'"'+(x.logo_url?"":" hidden")+'><div><input type="file" id="eLogo" accept="image/*" hidden><button type="button" class="btn g sm" id="eLogoBtn">Upload logo</button> <button type="button" class="btn g sm" id="eLogoClr"'+(x.logo_url?"":" hidden")+'>Remove</button></div></div><div class="err" data-for="eLogo"></div></div>'+
+   '<div class="f" style="display:flex;gap:24px;flex-wrap:wrap"><div><label class="l">Colour</label><div class="colors" id="eCol">'+Object.keys(COLORS).map(function(k){return '<button type="button" data-c="'+k+'" title="'+k+'" style="background:'+COLORS[k]+'"></button>'}).join("")+'</div></div><div><label class="l" for="eOrd">Sort order</label><input class="in" id="eOrd" type="number" min="0" style="width:110px" value="'+esc(x.sort_order)+'"><div class="err" data-for="eOrd"></div></div></div>',ed?"Save":"Add experience");
+  var color=x.color||"sky",setC=function(k){color=k;$$("#eCol button",ov).forEach(function(b){b.classList.toggle("on",b.dataset.c===k)})};setC(color);
+  $$("#eCol button",ov).forEach(function(b){b.onclick=function(){setC(b.dataset.c)}});
+  var logo=x.logo_url||"",file=null;
+  $("#eLogoBtn",ov).onclick=function(){$("#eLogo",ov).click()};
+  $("#eLogo",ov).onchange=function(){file=this.files[0];if(!file)return;var p=$("#eLogoPrev",ov);p.src=URL.createObjectURL(file);p.hidden=false;$("#eLogoClr",ov).hidden=false};
+  $("#eLogoClr",ov).onclick=function(){logo="";file=null;$("#eLogoPrev",ov).hidden=true;this.hidden=true};
+  $("#eOrg",ov).focus();
+  ov.addEventListener("submit",async function(e){e.preventDefault();clearErrs(ov);
+    var d={organization:$("#eOrg",ov).value.trim(),role:$("#eRole",ov).value.trim(),description:$("#eDesc",ov).value.trim()||null,color:color,sort_order:parseInt($("#eOrd",ov).value,10)},ok=true;
+    if(!d.organization){fieldErr(ov,"eOrg","Organization is required.");ok=false}
+    if(!d.role){fieldErr(ov,"eRole","Role is required.");ok=false}
+    if(isNaN(d.sort_order)||d.sort_order<0){fieldErr(ov,"eOrd","Enter 0 or more.");ok=false}
+    if(!ok)return;var b=$("[data-ok]",ov);busy(b,true);
+    try{if(file)logo=await upload("tool-icons",file);d.logo_url=logo||null;
+      var r=ed?await db.from("experience").update(d).eq("id",x.id).select("id"):await db.from("experience").insert(d).select("id");
+      if(r.error)throw r.error;if(!r.data.length)throw {message:"Permission denied."};
+      ov.remove();toast("Experience saved",d.organization+(ed?" has been updated.":" has been added."));renderExperience()}
+    catch(err){fieldErr(ov,"eLogo",nice(err));toast("Couldn't save",nice(err),true)}finally{busy(b,false)}});
+}
+
+/* ---------- skills (page_sections: home / skills) ---------- */
+async function renderSkills(){
+  var r=await db.from("page_sections").select("*").eq("page","home").eq("section_key","skills").maybeSingle();
+  if(r.error){view.innerHTML='<div class="banner">'+esc(nice(r.error))+'</div>';return}
+  S.skillRow=r.data;S.skills=((r.data&&r.data.data)||{}).items||[];
+  drawSkills();
+}
+function drawSkills(){
+  var it=S.skills;
+  view.innerHTML='<div class="toolbar"><span class="note">Skills shown in the Skills section of the Home page, in this order</span><button class="btn p" id="addSkill">+ Add skill</button></div><div class="card">'+(it.length?it.map(function(s,i){return '<div class="skill"><span class="mono" style="color:var(--muted);width:28px">'+(i+1)+'</span><span class="nm">'+esc(s)+'</span><button class="mv" data-up="'+i+'" title="Move up"'+(i===0?" disabled":"")+'>↑</button><button class="mv" data-dn="'+i+'" title="Move down"'+(i===it.length-1?" disabled":"")+'>↓</button><button class="btn e sm" data-edit="'+i+'">Edit</button><button class="btn d sm" data-del="'+i+'">Delete</button></div>'}).join(""):'<div class="empty">No skills yet.</div>')+'</div>';
+  $("#addSkill").onclick=function(){skillModal(-1)};
+  $$("[data-edit]").forEach(function(b){b.onclick=function(){skillModal(+b.dataset.edit)}});
+  $$("[data-up]").forEach(function(b){b.onclick=function(){var i=+b.dataset.up,a=S.skills.slice();a.splice(i-1,0,a.splice(i,1)[0]);saveSkills(a,"Order updated","Skills were reordered.")}});
+  $$("[data-dn]").forEach(function(b){b.onclick=function(){var i=+b.dataset.dn,a=S.skills.slice();a.splice(i+1,0,a.splice(i,1)[0]);saveSkills(a,"Order updated","Skills were reordered.")}});
+  $$("[data-del]").forEach(function(b){b.onclick=async function(){var i=+b.dataset.del;var ok=await confirmBox({title:"DELETE SKILL?",text:"<b>"+esc(S.skills[i])+"</b> will be removed from the Home page.",ok:"Delete"});if(!ok)return;var a=S.skills.slice(),n=a.splice(i,1)[0];saveSkills(a,"Skill deleted",n+" was removed.")}});
+}
+async function saveSkills(items,title,sub){
+  var data=Object.assign({},(S.skillRow&&S.skillRow.data)||{},{items:items}),r;
+  view.style.opacity=.6;
+  if(S.skillRow)r=await db.from("page_sections").update({data:data,updated_at:new Date().toISOString()}).eq("id",S.skillRow.id).select("*");
+  else r=await db.from("page_sections").insert({page:"home",section_key:"skills",title:"SKILLS",data:data}).select("*");
+  view.style.opacity=1;
+  if(r.error||!r.data.length){toast("Couldn't save",r.error?nice(r.error):"Permission denied.",true);return false}
+  S.skillRow=r.data[0];S.skills=items;drawSkills();toast(title,sub);return true;
+}
+function skillModal(i){
+  var ed=i>-1,ov=modal(ed?"EDIT SKILL":"ADD SKILL",'<div class="f"><label class="l" for="sName">Skill name *</label><input class="in" id="sName" maxlength="40" value="'+esc(ed?S.skills[i]:"")+'"><div class="err" data-for="sName"></div></div>',ed?"Save":"Add skill");
+  $("#sName",ov).focus();
+  ov.addEventListener("submit",async function(e){e.preventDefault();clearErrs(ov);var v=$("#sName",ov).value.trim();
+    if(!v){fieldErr(ov,"sName","Skill name is required.");return}
+    if(S.skills.some(function(s,k){return k!==i&&s.toLowerCase()===v.toLowerCase()})){fieldErr(ov,"sName","This skill is already in the list.");return}
+    var a=S.skills.slice();if(ed)a[i]=v;else a.push(v);var b=$("[data-ok]",ov);busy(b,true);
+    if(await saveSkills(a,"Skill saved",v+(ed?" has been updated.":" has been added.")))ov.remove();else busy(b,false)});
+}
+
+/* ---------- messages ---------- */
+async function renderMessages(sel){
+  var r=await db.from("contact_messages").select("*").order("created_at",{ascending:false});
+  if(r.error){view.innerHTML='<div class="banner">'+esc(nice(r.error))+'</div>';return}
+  S.msgs=r.data;S.msgSel=sel||(S.msgs[0]&&S.msgs[0].id);S.msgFilter=S.msgFilter||"";drawMessages();
+}
+function drawMessages(){
+  var list=S.msgs.filter(function(m){return !S.msgFilter||m.status===S.msgFilter}),m=S.msgs.find(function(x){return x.id===S.msgSel});
+  view.innerHTML='<div class="inbox"><div><div class="card"><div style="display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid var(--line);gap:12px"><b class="px" style="font-size:11px">INBOX</b><select class="in" id="mf" style="width:auto;height:36px"><option value="">All ('+S.msgs.length+')</option><option value="unread">Unread</option><option value="read">Read</option><option value="archived">Archived</option></select></div>'+
+   (list.length?list.map(function(x){return '<div class="msg'+(x.id===S.msgSel?" on":"")+'" data-id="'+x.id+'"><div class="t"><span>'+esc(x.name)+'</span><span class="mono" style="color:var(--muted)">'+fmtDate(x.created_at)+'</span></div><div class="s"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.subject||x.message.slice(0,60))+'</span><span class="tag '+x.status+'">'+x.status+'</span></div></div>'}).join(""):'<div class="empty">No messages here.</div>')+'</div>'+
+   '<div class="info"><b>HOW MESSAGES ARRIVE</b>A visitor sends the Contact form on the website. Each submission is saved as a new row in contact_messages with the status Unread and appears here.</div></div>'+
+   '<div class="card detail">'+(m?'<h3>'+esc(m.subject||"(no subject)")+'</h3><div class="meta"><span>'+esc(m.name)+' · <span style="user-select:all">'+esc(m.email)+'</span></span><span class="mono">'+fmtDate(m.created_at,1)+'</span></div><div class="body">'+esc(m.message)+'</div><div class="foot"><span class="l" style="margin:0">Status</span>'+["unread","read","archived"].map(function(s){return '<button class="btn sm '+(m.status===s?"dark":"g")+'" data-st="'+s+'">'+(s==="archived"?"Archive":s)+'</button>'}).join("")+'<button class="btn d sm" id="mDel" style="margin-left:auto">Delete</button></div>':'<div class="empty">Select a message to read it.</div>')+'</div></div>';
+  $("#mf").value=S.msgFilter;$("#mf").onchange=function(){S.msgFilter=this.value;drawMessages()};
+  $$(".msg").forEach(function(d){d.onclick=async function(){S.msgSel=d.dataset.id;var x=S.msgs.find(function(y){return y.id===S.msgSel});if(x.status==="unread")await setStatus(x,"read",true);else drawMessages()}});
+  if(m){$$("[data-st]").forEach(function(b){b.onclick=function(){if(m.status!==b.dataset.st)setStatus(m,b.dataset.st,false,b)}});
+    $("#mDel").onclick=async function(){var ok=await confirmBox({title:"DELETE MESSAGE?",text:"The message from <b>"+esc(m.name)+"</b>"+(m.subject?" (“"+esc(m.subject)+"”)":"")+" will be removed for good.",ok:"Delete message"});if(!ok)return;
+      var r=await db.from("contact_messages").delete().eq("id",m.id).select("id");if(r.error||!r.data.length){toast("Couldn't delete",r.error?nice(r.error):"Permission denied.",true);return}
+      S.msgs=S.msgs.filter(function(x){return x.id!==m.id});S.msgSel=S.msgs[0]&&S.msgs[0].id;drawMessages();refreshBadge();toast("Message deleted","The message was removed.")}}
+}
+async function setStatus(m,st,quiet,btn){busy(btn,true,"…");var r=await db.from("contact_messages").update({status:st}).eq("id",m.id).select("id");busy(btn,false);
+  if(r.error||!r.data.length){toast("Couldn't update",r.error?nice(r.error):"Permission denied.",true);return}
+  m.status=st;drawMessages();refreshBadge();if(!quiet)toast("Status updated","Message marked as "+st+".")}
+
+start().catch(function(e){$("#boot").textContent=nice(e)});
+})();
+</script>
+</body>
+</html>
