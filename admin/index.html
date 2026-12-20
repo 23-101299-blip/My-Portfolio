@@ -182,6 +182,7 @@ td .acts{display:flex;gap:8px}
       <div class="f"><label class="l" for="lEmail">Email</label><input class="in" id="lEmail" type="email" autocomplete="username" placeholder="you@example.com"><div class="err" data-for="lEmail"></div></div>
       <div class="f"><label class="l" for="lPass">Password</label><input class="in" id="lPass" type="password" autocomplete="current-password" placeholder="••••••••"><div class="err" data-for="lPass"></div></div>
       <button class="btn p" id="loginBtn" style="width:100%;justify-content:center">Sign in</button>
+      <p style="text-align:center;margin:20px 0 0"><button type="button" id="forgot" style="background:none;border:0;color:var(--blue);cursor:pointer;text-decoration:underline">Forgot password?</button></p>
     </form>
   </div>
 </section>
@@ -213,6 +214,7 @@ td .acts{display:flex;gap:8px}
 "use strict";
 var SUPA_URL="https://bzfsuzhvrzkijbekjqdk.supabase.co";
 var SUPA_KEY="sb_publishable_bZoxmBVmgxrXHQ0tByB2BA_j3SLKl9H"; // publishable key, safe in the browser (RLS protects the data)
+var RECOVERY=/type=recovery/.test(location.hash);
 var db=supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 var COLORS={red:"#e83b32",green:"#38a852",yellow:"#ffc928",blue:"#2878d0",sky:"#6cdae7"};
 var ICONS=["ui","game","code","cube","identity","anim","lens","xr","camera"];
@@ -255,7 +257,8 @@ async function start(){
   if(s){try{profile=await checkAdmin(s.user)}catch(e){profile=null}
     if(profile){user=s.user}else{await db.auth.signOut()}}
   $("#boot").hidden=true;route();
-  db.auth.onAuthStateChange(function(ev,sess){if(ev==="SIGNED_OUT"){user=null;profile=null;location.hash="#login";route()}});
+  db.auth.onAuthStateChange(function(ev,sess){if(ev==="SIGNED_OUT"){user=null;profile=null;location.hash="#login";route()}if(ev==="PASSWORD_RECOVERY")newPassword()});
+  if(RECOVERY&&user)newPassword();
 }
 var ROUTES={overview:["Overview",renderOverview],projects:["Projects",renderProjects],"project-new":["Add Project",function(){renderProjectForm(null)}],"project-edit":["Edit Project",function(id){renderProjectForm(id)}],categories:["Categories",renderCategories],experience:["Experience",renderExperience],skills:["Skills",renderSkills],messages:["Messages",renderMessages]};
 function route(){
@@ -294,6 +297,21 @@ $("#loginForm").addEventListener("submit",async function(e){
     $("#loginErr").hidden=false}
   finally{busy(b,false)}
 });
+$("#forgot").onclick=async function(){var f=$("#loginForm");clearErrs(f);$("#loginErr").hidden=true;var em=$("#lEmail").value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){fieldErr(f,"lEmail","Enter your email first, then click Forgot password.");return}
+  var b=this;b.disabled=true;var r=await db.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});b.disabled=false;
+  if(r.error){$("#loginErr").textContent=nice(r.error);$("#loginErr").hidden=false;return}
+  toast("Check your email","If this is an admin account, a link to set a new password is on its way.")};
+var pwOpen=false;
+function newPassword(){if(pwOpen)return;pwOpen=true;
+  var ov=modal("SET NEW PASSWORD",'<div class="f"><label class="l" for="np1">New password *</label><input class="in" id="np1" type="password" autocomplete="new-password"><div class="err" data-for="np1"></div></div><div class="f"><label class="l" for="np2">Confirm password *</label><input class="in" id="np2" type="password" autocomplete="new-password"><div class="err" data-for="np2"></div></div>',"Save password");
+  $("[data-x]",ov).onclick=function(){ov.remove();pwOpen=false};
+  ov.addEventListener("submit",async function(e){e.preventDefault();clearErrs(ov);var a=$("#np1",ov).value,c=$("#np2",ov).value;
+    if(a.length<8){fieldErr(ov,"np1","Use at least 8 characters.");return}if(a!==c){fieldErr(ov,"np2","The passwords don't match.");return}
+    var b=$("[data-ok]",ov);busy(b,true);var r=await db.auth.updateUser({password:a});busy(b,false);
+    if(r.error){fieldErr(ov,"np1",nice(r.error));return}
+    ov.remove();pwOpen=false;history.replaceState(null,"","#overview");toast("Password updated","Use your new password next time you sign in.")});
+  setTimeout(function(){$("#np1",ov).focus()},50)}
 $("#logout").onclick=async function(){await db.auth.signOut();toast("Signed out","See you next time.")};
 
 async function refreshBadge(){var r=await db.from("contact_messages").select("id",{count:"exact",head:true}).eq("status","unread");var n=r.count||0,b=$("#unreadBadge");b.textContent=n;b.hidden=!n}
